@@ -20,6 +20,20 @@ Indicadores de topo: vendas (93), receita (US$ 12,20 mi), ticket médio (US$ 131
 
 **Regra de cálculo:** as 7 vendas canceladas não entram em vendas, receita nem ticket médio. Elas aparecem só no quadro de etapas de entrega.
 
+## A história e as recomendações
+
+A aba **[A história](https://pedrodalapacha.github.io/dashboard-vendas-porsche/#historia)** responde às três perguntas em sequência, cada uma com uma conclusão, um número em destaque, um gráfico e uma ação, além de um atalho para o painel filtrado.
+
+| Pergunta | Conclusão | O que fazer |
+|---|---|---|
+| Linhas | A 911 é cerca de 1 em cada 4 vendas, mas traz 1 em cada 3 dólares | Garantir a disponibilidade da 911 e confirmar com dados de margem |
+| Estados | Texas e Califórnia fazem um terço da receita | Concentrar campanhas nos dois e destravar as entregas no Texas |
+| Entrega | Mais da metade do valor ainda não chegou ao cliente | Revisar primeiro as 8 maiores vendas em análise (US$ 1,72 mi) |
+
+As ações são sugestões a investigar: a base mostra onde está o dinheiro, mas não traz margem, estoque nem o motivo das pendências. No painel, elas aparecem só sem filtros, porque valem para a base completa.
+
+![Aba A história](docs/historia.jpg)
+
 ## Filtros
 
 Linha, modelo, estado, cidade, ano do modelo, ano da venda, forma de pagamento e etapa de entrega. Também dá para filtrar clicando nas linhas e nas barras. O recorte fica no endereço da página, então pode ser compartilhado:
@@ -75,6 +89,7 @@ O enunciado do exercício cita o ChatGPT com Canvas. Esta versão foi feita com 
 4. **Versão final:** visual quase monocromático, abertura escura com títulos grandes em peso leve, cartões arredondados, linhas de modelo em blocos clicáveis e filtros em um painel lateral. A fonte é a Barlow (licença OFL), no lugar da fonte proprietária da marca.
 5. **Ajuste pedido:** "é possivel trazer uma foto de cada modelo junto ao dshboard, quando se filtra ? para tornar mais visual e atrativo ?" Entraram as fotos descritas acima.
 6. **Revisão:** "Revise o projeto e veja se tem coisas pra aprimorar". Foram corrigidos o foco no uso por teclado, o título da galeria e a atualização por link; o ticket médio passou a aparecer em cada linha; e a página ganhou ícone e prévia de compartilhamento.
+7. **Storytelling:** "Pode fazer as recomendações. Crie uma parte de storyteling com os dados", usando uma skill de storytelling de dados feita para Power BI. Foram aplicadas as regras de narrativa (título que afirma, cinza com um só destaque, números conferidos), mantendo o visual do painel. A prévia foi aprovada antes da publicação.
 
 ## Estrutura
 

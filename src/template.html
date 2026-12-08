@@ -82,6 +82,35 @@ img{display:block;width:100%;object-fit:cover;background:#d9dadf}
 .model[aria-pressed="true"]{background:var(--ink);color:var(--light)}
 .model[aria-pressed="true"] small{color:#c4c7ce}
 .credits{margin-top:18px}
+.tabs{display:flex;gap:4px}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;color:#a6a8ad;font-weight:500}
+.tabs button[aria-current="page"]{color:var(--light);border-bottom-color:var(--light)}
+.rec{margin-top:22px;border-left:3px solid var(--ink);padding:2px 0 2px 16px}
+.rec b{display:block;font-weight:500;font-size:14px;color:var(--muted)}
+#story{--accent:#d5001c}
+.lead{padding:72px 0 8px}
+.lead h1{max-width:20ch}
+.lead p{max-width:62ch;color:var(--ink2);font-size:19px;margin:18px 0 0}
+.chapter{padding:72px 0;border-bottom:1px solid #d8d9dd}
+.chapter h2{max-width:36ch}
+.chapter h2 em{display:block;font-style:normal;font-weight:500;color:var(--accent)}
+.proof{display:grid;grid-template-columns:300px 1fr;gap:56px;margin-top:36px;align-items:start}
+.big{font-size:72px;line-height:1;color:var(--accent);font-weight:500}
+.big+p{margin:8px 0 20px;color:var(--ink2)}
+.fact{border-top:1px solid #d8d9dd;padding:12px 0}
+.fact strong{display:block;font-weight:500;font-size:21px}
+.fact span{color:var(--muted);font-size:14px}
+#story .row.top-line .fill{background:var(--accent)}
+#story div.row{cursor:default}
+.note{color:var(--muted);font-size:14px;margin:14px 0 0}
+.action{margin-top:32px;background:var(--soft);border-radius:24px;padding:24px 28px}
+.action b{display:block;font-weight:500;color:var(--muted);font-size:14px}
+.action p{margin:6px 0 14px;font-size:21px;line-height:1.4;max-width:68ch}
+.go{display:inline-block;background:var(--ink);color:var(--light);border-radius:12px;padding:12px 18px;text-decoration:none}
+.closing{padding:72px 0 0}
+.closing ol{padding:0;list-style:none;counter-reset:a;margin:28px 0 0}
+.closing li{counter-increment:a;display:grid;grid-template-columns:48px 1fr;border-top:1px solid #d8d9dd;padding:18px 0;font-size:19px}
+.closing li::before{content:counter(a);font-size:28px;color:var(--accent)}
 .credits summary{font-size:14px}
 .credits li{margin:4px 0}
 details{margin-top:64px;border-top:1px solid #d8d9dd;padding-top:20px}
@@ -103,15 +132,18 @@ select{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border
 .btn{height:52px;border:0;border-radius:12px;background:var(--frost)}
 .btn.primary{background:var(--ink);color:var(--light)}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--light);padding:10px 14px;border-radius:12px;font-size:14px;white-space:pre-line;display:none;z-index:9}
-@media(max-width:900px){.hero-grid.with-photo{grid-template-columns:1fr}.duo{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){.tag{display:none}.wrap{padding:0 16px}.tiles{grid-template-columns:1fr}.card{padding:24px 18px}.row{--lab:84px!important;grid-template-columns:var(--lab) 1fr 124px;font-size:14px}.kpi{padding:16px}}
+@media(max-width:900px){.proof{grid-template-columns:1fr;gap:28px}.hero-grid.with-photo{grid-template-columns:1fr}.duo{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.top .wrap{grid-template-columns:auto auto;justify-content:space-between}.big{font-size:56px}.lead,.chapter,.closing{padding-top:44px}.tag{display:none}.wrap{padding:0 16px}.tiles{grid-template-columns:1fr}.card{padding:24px 18px}.row{--lab:84px!important;grid-template-columns:var(--lab) 1fr 124px;font-size:14px}.kpi{padding:16px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div class="top"><div class="wrap">
   <button type="button" class="ghost" id="open">☰&nbsp; Filtros</button>
-  <span class="brand">Painel de vendas</span>
+  <nav class="tabs" aria-label="Seções">
+    <button type="button" data-view="painel">Painel</button>
+    <button type="button" data-view="historia">A história</button>
+  </nav>
   <span class="tag">Projeto de estudo · não oficial</span>
 </div></div>
 <dialog id="drawer" aria-label="Filtros">
@@ -121,6 +153,7 @@ select{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border
     <div class="actions"><button type="button" class="btn" id="reset">Limpar</button><button type="button" class="btn primary" data-close id="apply">Ver resultado</button></div>
   </div>
 </dialog>
+<div id="story" hidden></div>
 <main>
   <div class="hero"><div class="wrap">
     <div class="hero-grid" id="heroGrid">
@@ -143,10 +176,11 @@ select{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border
       <p class="q">Quais linhas sustentam a receita?</p><h2 id="t1"></h2>
       <p class="sub">Receita por linha, em dólar. Toque em uma linha para filtrar.</p>
       <div class="tiles" id="c1"></div>
+      <p class="rec" id="r1"></p>
     </section>
     <div class="duo answers">
-      <article class="card"><p class="q">Onde concentrar o esforço comercial?</p><h2 id="t2"></h2><p class="sub" id="s2"></p><div id="c2"></div></article>
-      <article class="card"><p class="q">Quanto da receita ainda não está garantida?</p><h2 id="t3"></h2><p class="sub">Valor por etapa de entrega. Canceladas aparecem aqui, mas não entram na receita.</p><div id="c3"></div></article>
+      <article class="card"><p class="q">Onde concentrar o esforço comercial?</p><h2 id="t2"></h2><p class="sub" id="s2"></p><div id="c2"></div><p class="rec" id="r2"></p></article>
+      <article class="card"><p class="q">Quanto da receita ainda não está garantida?</p><h2 id="t3"></h2><p class="sub">Valor por etapa de entrega. Canceladas aparecem aqui, mas não entram na receita.</p><div id="c3"></div><p class="rec" id="r3"></p></article>
     </div>
     <details><summary>Ver as vendas do recorte em tabela</summary><div class="scroll"><table id="table"></table></div></details>
   </div>
@@ -231,6 +265,71 @@ function restoreFocus(f){
   (el || $('open')).focus({preventScroll:true});
 }
 
+// Números da história e das recomendações: sempre sobre a base completa.
+function facts(){
+  const valid = DATA.filter(d => d.etapa !== 'Cancelada'), total = sum(valid);
+  const of = (k,v) => valid.filter(d => d[k] === v);
+  const l911 = of('linha','911'), tx = of('estado','TX'), ca = of('estado','CA');
+  const review = of('etapa','Em análise').sort((a,b) => b.preco_usd - a.preco_usd);
+  return {valid, total, l911, tx, ca, review, top:review.slice(0,8),
+    way:of('etapa','A caminho'), done:of('etapa','Entregue'),
+    others:valid.filter(d => d.linha !== '911'), cancelled:DATA.filter(d => d.etapa === 'Cancelada')};
+}
+function recommendations(f){
+  return [
+    'Garantir a disponibilidade da 911 antes de ampliar as outras linhas, e confirmar com dados de margem se a prioridade se sustenta.',
+    `Concentrar as próximas campanhas no Texas e na Califórnia. No Texas, começar destravando as entregas: só ${pct(sum(f.tx.filter(d => d.etapa === 'Entregue')),sum(f.tx))} da receita chegou ao cliente, contra ${pct(sum(f.done),f.total)} no geral.`,
+    `Revisar primeiro as ${f.top.length} maiores vendas em análise: somam ${money(sum(f.top))}, ${pct(sum(f.top),sum(f.review))} do valor parado nessa etapa.`
+  ];
+}
+
+function buildStory(){
+  const f = facts(), rec = recommendations(f), T = f.total;
+  const avg = r => money(sum(r)/r.length);
+  const chart = (items, marked) => { const max = Math.max(...items.map(i => i.total));
+    return items.map(i => `<div class="row${marked.includes(i.name) ? ' top-line' : ''}" data-tip="${esc(`${i.name}\n${full(i.total)}\n${plural(i.n,'venda','vendas')}`)}"><span>${esc(i.name)}</span><span class="track"><span class="fill" style="width:${i.total/max*100}%"></span></span><span class="val">${money(i.total)} <small>· ${pct(i.total,T)}</small></span></div>`).join(''); };
+  const chapter = c => `<section class="chapter"><p class="q">${c.kicker}</p><h2>${c.setup}<em>${c.claim}</em></h2>
+    <div class="proof"><div><div class="big">${c.big}</div><p>${c.bigText}</p>${c.facts.map(([n,x]) => `<div class="fact"><strong>${n}</strong><span>${x}</span></div>`).join('')}</div>
+    <div><p class="q">${c.chartTitle}</p>${c.chart}<p class="note">${c.note}</p></div></div>
+    <div class="action"><b>O que fazer</b><p>${c.rec}</p><a class="go" href="${c.link}">${c.linkText} →</a></div></section>`;
+  const stages = ['Entregue','A caminho','Em análise'].map(n => group(f.valid,'etapa').find(g => g.name === n));
+  const states = group(f.valid,'estado');
+
+  $('story').innerHTML = `<div class="wrap">
+    <div class="lead"><h1>${money(T)} em vendas. Onde está o dinheiro e o que falta garantir.</h1>
+      <p>Três perguntas sobre ${f.valid.length} vendas não canceladas, cada uma com uma resposta, a prova e uma ação sugerida.</p></div>
+    ${chapter({kicker:'1 de 3 · Quais linhas sustentam a receita?',
+      setup:'A 911 é cerca de 1 em cada 4 vendas,', claim:'mas traz 1 em cada 3 dólares.',
+      big:pct(sum(f.l911),T), bigText:`da receita vem da 911, com ${pct(f.l911.length,f.valid.length)} das vendas`,
+      facts:[[`${avg(f.l911)}`,`ticket médio da 911, contra ${avg(f.others)} nas outras linhas`],[pct(sum(group(f.valid,'linha').slice(0,2).flatMap(g => f.valid.filter(d => d.linha === g.name))),T),'da receita somando 911 e Taycan, as duas maiores linhas']],
+      chartTitle:'Receita por linha e participação no total', chart:chart(group(f.valid,'linha'),['911']),
+      note:'A base não informa margem, custo nem estoque.', rec:rec[0], link:'#linha=911', linkText:'Ver a 911 no painel'})}
+    ${chapter({kicker:'2 de 3 · Onde concentrar o esforço comercial?',
+      setup:`As vendas se espalham por ${states.length} estados,`, claim:'mas Texas e Califórnia fazem um terço da receita.',
+      big:pct(sum(f.tx)+sum(f.ca),T), bigText:'da receita está em TX e CA somados',
+      facts:[[money(sum(f.tx)),`no Texas, em ${f.tx.length} vendas`],[money(sum(f.ca)),`na Califórnia, em ${f.ca.length} vendas`],[money(states[2].total),`no ${states[2].name === 'AZ' ? 'Arizona' : states[2].name}, o terceiro colocado`]],
+      chartTitle:'Receita nos 8 maiores estados', chart:chart(states.slice(0,8),['TX','CA']),
+      note:'Não há dados de população, lojas ou investimento por estado. Com poucas vendas por estado, os percentuais oscilam bastante.', rec:rec[1], link:'#estado=TX', linkText:'Ver o Texas no painel'})}
+    ${chapter({kicker:'3 de 3 · Quanto da receita ainda não está garantida?',
+      setup:'O pedido entrou,', claim:'mas mais da metade do valor ainda não chegou ao cliente.',
+      big:pct(sum(f.way)+sum(f.review),T), bigText:`da receita, ${money(sum(f.way)+sum(f.review))}, depende de entrega ou aprovação`,
+      facts:[[money(sum(f.review)),`em análise, em ${f.review.length} vendas`],[money(sum(f.way)),`a caminho, em ${f.way.length} vendas`],[money(sum(f.cancelled)),`em ${f.cancelled.length} vendas canceladas, fora da receita`]],
+      chartTitle:'Receita por etapa de entrega', chart:chart(stages,['A caminho','Em análise']),
+      note:'A base não informa o motivo das pendências nem a previsão de entrega.', rec:rec[2], link:'#etapa=Em análise', linkText:'Ver as vendas em análise'})}
+    <div class="closing"><h2>Três ações para começar</h2><ol>${rec.map(r => `<li>${r}</li>`).join('')}</ol>
+      <p class="note">São sugestões a investigar: os dados mostram onde está o dinheiro, não o motivo.</p></div>
+  </div>`;
+}
+
+let view = 'painel';
+function showView(){
+  const story = view === 'historia';
+  $('story').hidden = !story;
+  document.querySelector('main').hidden = story;
+  $('open').style.visibility = story ? 'hidden' : '';
+  document.querySelectorAll('.tabs button').forEach(b => b.dataset.view === view ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+}
+
 function render(){
   const focus = focusKey();
   buildFilters();
@@ -305,9 +404,13 @@ function render(){
   $('table').innerHTML = `<thead><tr>${heads.map((h,i) => `<th${i === 4 ? ' class="n"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>` +
     rows.map(d => `<tr><td>${d.id}</td><td>${d.data_venda ? d.data_venda.split('-').reverse().join('/') : 'inválida'}</td><td>${esc(d.modelo)}</td><td>${d.ano_modelo}</td><td class="n">${d.preco_usd.toLocaleString('pt-BR',{minimumFractionDigits:2})}</td><td>${esc(label('pagamento',d.pagamento))}</td><td>${esc(d.cidade)}</td><td>${d.estado}</td><td>${d.etapa}</td></tr>`).join('') + '</tbody>';
 
+  // As recomendações valem para a base completa, então somem quando há filtro.
+  const rec = recommendations(facts());
+  rec.forEach((text,i) => { const el = $('r' + (i+1)); el.hidden = !!Object.keys(state).length; el.innerHTML = `<b>O que fazer</b>${text}`; });
+
   // O recorte fica no endereço, então dá para compartilhar um filtro aplicado.
   const hash = new URLSearchParams(state).toString();
-  history.replaceState(null,'', hash ? '#' + hash : location.pathname + location.search);
+  history.replaceState(null,'', view === 'historia' ? '#historia' : hash ? '#' + hash : location.pathname + location.search);
   restoreFocus(focus);
 }
 
@@ -342,7 +445,16 @@ const now = new Date(), today = [now.getFullYear(), now.getMonth()+1, now.getDat
 const future = DATA.filter(d => d.data_venda > today).length;
 $('dq').textContent = `Qualidade da base: ${invalid} vendas sem data válida` + (future ? ` e ${future} com data posterior a hoje` : '') + '; por isso não há gráfico de evolução no tempo.';
 
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  view = b.dataset.view; showView(); render(); scrollTo({top:0,behavior:'instant'});
+});
 function readHash(){
+  const next = location.hash === '#historia' ? 'historia' : 'painel';
+  if(next !== view) scrollTo({top:0,behavior:'instant'});
+  view = next; showView();
+  // Ao abrir a história, os filtros do painel são preservados.
+  if(view === 'historia') return render();
   Object.keys(state).forEach(k => delete state[k]);
   new URLSearchParams(location.hash.slice(1)).forEach((v,k) => {
     if(FILTERS.some(f => f[0] === k) && DATA.some(d => String(d[k]) === v)) state[k] = v;
@@ -350,6 +462,7 @@ function readHash(){
   render();
 }
 addEventListener('hashchange', readHash);
+buildStory();
 readHash();
 </script>
 </body>
