@@ -6,6 +6,8 @@ Dashboard interativa em um único arquivo HTML, feita a partir de 100 vendas fic
 
 > Projeto de estudo, sem vínculo com a Porsche. Não usa logotipo, brasão, fotos oficiais nem a fonte da marca.
 
+![Linhas de modelo com foto e receita](docs/linhas.jpg)
+
 ## Perguntas de negócio
 
 | Pergunta | Por que importa | Resposta na base completa |
@@ -25,13 +27,17 @@ Linha, modelo, estado, cidade, ano do modelo, ano da venda, forma de pagamento e
 
 No Texas, a receita é de US$ 2,02 mi em 14 vendas e só 25% já foi entregue, contra 42% no total.
 
+![Filtro por estado aplicado: Texas](docs/filtro-texas.jpg)
+
 ## Fotos
 
 - Cada linha tem uma foto de capa.
 - Com qualquer filtro, aparece a galeria **Modelos no recorte**, com foto, receita e vendas.
 - Ao escolher um modelo, a foto dele ganha destaque no topo.
 
-As fotos vêm do [Wikimedia Commons](https://commons.wikimedia.org), sob licenças CC0, CC BY e CC BY-SA. Autor e licença de cada uma estão em [`data/fotos.csv`](data/fotos.csv) e no rodapé da dashboard. São ilustrativas: ano, versão ou carroceria podem diferir do carro vendido. Elas são carregadas direto do Commons, então precisam de internet.
+![Filtro por modelo aplicado: 911 GT3](docs/modelo-911-gt3.jpg)
+
+As fotos (inclusive as que aparecem nas capturas de tela) vêm do [Wikimedia Commons](https://commons.wikimedia.org), sob licenças CC0, CC BY e CC BY-SA. Autor e licença de cada uma estão em [`data/fotos.csv`](data/fotos.csv) e no rodapé da dashboard. São ilustrativas: ano, versão ou carroceria podem diferir do carro vendido. Elas são carregadas direto do Commons, então precisam de internet.
 
 ## Tratamento da base
 
@@ -78,4 +84,5 @@ scripts/preparar_base.py    planilha → CSV limpo
 scripts/gerar_dashboard.py  CSV + template → index.html
 data/vendas_porsche.csv     base usada
 data/fotos.csv              foto, autor e licença por modelo
+docs/                       capturas da dashboard publicada
 ```
