@@ -1,10 +1,10 @@
 # Dashboard de vendas Porsche
 
-Dashboard interativa em um único arquivo HTML, feita a partir de 100 vendas fictícias da Porsche (Desafio de Projeto da DIO).
+Dashboard interativa em um único arquivo HTML, feita a partir de 100 vendas fictícias da Porsche (Exercíccio final do curso Santander- Excel com IA e Claude).
 
 **Dashboard publicada:** https://pedrodalapacha.github.io/dashboard-vendas-porsche/
 
-> Projeto de estudo, sem vínculo com a Porsche. Não usa logotipo, brasão, fotos oficiais nem a fonte da marca.
+> Projeto de estudo curso Santander- Excel com IA e Claude, sem vínculo com a Porsche. Não usa logotipo, brasão, fotos oficiais nem a fonte da marca.
 
 ![Linhas de modelo com foto e receita](docs/linhas.jpg)
 
