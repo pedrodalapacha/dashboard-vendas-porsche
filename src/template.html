@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vendas Porsche | Dashboard de estudo</title>
+<style>
+/*__FONTES__*/
+:root{--ink:#010205;--ink2:#45464b;--muted:#6b6d70;--paper:#fff;--soft:#eeeff2;--frost:rgba(156,156,159,.3);--light:#fbfcff;--bar:#010205;--bar2:#a9abb2}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 Barlow,"Arial Narrow",Arial,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+button,select{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #1a44ea;outline-offset:3px}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--light)}
+.top .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:64px;gap:12px}
+.ghost{justify-self:start;background:none;border:0;border-radius:8px;padding:8px 10px;margin-left:-10px}
+.ghost:hover{background:var(--frost)}
+.brand{font-weight:500;font-size:18px}
+.tag{justify-self:end;color:#a6a8ad;font-size:13px;text-align:right}
+.hero{background:linear-gradient(180deg,#010205 0%,#0d1830 62%,#16233d 100%);color:var(--light);padding:56px 0 40px}
+h1{margin:0;font-weight:400;font-size:clamp(34px,5.4vw,64px);line-height:1.08;max-width:18ch}
+.context{color:#c4c7ce;margin:14px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;min-height:36px}.chips:empty{min-height:0;margin:0}
+.chip{background:var(--frost);border:0;border-radius:999px;padding:6px 14px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:28px}
+.kpi{background:rgba(156,156,159,.18);border-radius:24px;padding:20px 22px;min-width:0}
+.kpi span,.kpi small{display:block;color:#c4c7ce;font-size:14px}
+.kpi b{display:block;font-weight:400;font-size:clamp(26px,3.2vw,40px);line-height:1.2;margin:6px 0 2px}
+section.block{padding:64px 0 0}
+.q{margin:0 0 6px;color:var(--muted)}
+h2{margin:0;font-weight:400;font-size:clamp(26px,3.4vw,40px);line-height:1.15}
+.sub{margin:10px 0 22px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.tile{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;border:0;border-radius:32px;background:var(--soft);padding:24px 26px;transition:transform .2s}
+.tile:hover{transform:translateY(-3px)}
+.tile.top-line{background:linear-gradient(160deg,#22304d,#010205 75%);color:var(--light)}
+.tile .name{font-size:30px;line-height:1.1}
+.tile .arrow{width:36px;height:36px;border-radius:50%;background:var(--frost);display:grid;place-items:center}
+.tile b{grid-column:1/-1;font-weight:400;font-size:24px;margin-top:22px}
+.tile small{grid-column:1/-1;font-size:14px;opacity:.75}
+.tile .meter{grid-column:1/-1;height:4px;border-radius:4px;background:var(--frost);margin-top:14px;overflow:hidden}
+.tile .meter i{display:block;height:100%;background:currentColor}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding-top:64px}
+.card{background:var(--soft);border-radius:32px;padding:32px 28px;min-width:0}
+.card h2{font-size:clamp(24px,2.4vw,30px)}
+.row{display:grid;grid-template-columns:var(--lab,100px) 1fr 150px;gap:10px;align-items:center;width:calc(100% + 16px);margin:0 -8px;padding:8px;border:0;border-radius:12px;background:none;text-align:left}
+button.row:hover{background:var(--paper)}
+.track{display:block;height:12px}
+.fill{display:block;height:100%;min-width:3px;border-radius:0 6px 6px 0;background:var(--bar2)}
+.row.top-line .fill{background:var(--bar)}
+.val{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.val small{color:var(--muted)}
+.empty{color:var(--muted);padding:20px 0}
+img{display:block;width:100%;object-fit:cover;background:#d9dadf}
+.tile{overflow:hidden;align-content:start}
+.tile img{grid-column:1/-1;width:calc(100% + 52px);margin:-24px -26px 16px;aspect-ratio:16/10}
+.hero-grid{display:grid;grid-template-columns:1fr;gap:32px;align-items:center}
+.hero-grid.with-photo{grid-template-columns:1fr 1.1fr}
+#spot{margin:0}
+#spot img{aspect-ratio:16/10;border-radius:24px;background:#16233d}
+#spot figcaption{color:#c4c7ce;font-size:13px;margin-top:8px}
+#spot a,footer a{color:inherit}
+.gallery{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,300px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.model{scroll-snap-align:start;border:0;padding:0;border-radius:24px;overflow:hidden;background:var(--soft);text-align:left}
+.model img{aspect-ratio:16/10}
+.model span{display:block;padding:14px 18px 16px}
+.model strong{display:block;font-weight:500;font-size:19px}
+.model small{color:var(--muted);font-size:14px}
+.model[aria-pressed="true"]{background:var(--ink);color:var(--light)}
+.model[aria-pressed="true"] small{color:#c4c7ce}
+.credits{margin-top:18px}
+.credits summary{font-size:14px}
+.credits li{margin:4px 0}
+details{margin-top:64px;border-top:1px solid #d8d9dd;padding-top:20px}
+summary{cursor:pointer;font-size:20px}
+.scroll{overflow:auto;max-height:420px;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{padding:8px 10px;border-bottom:1px solid #e1e2e5;text-align:left}
+th{position:sticky;top:0;background:var(--paper);font-weight:500;color:var(--muted)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+footer{margin-top:56px;background:var(--ink);color:#a6a8ad;font-size:14px;padding:32px 0}
+dialog{margin:0;height:100%;max-height:100%;width:min(380px,92vw);border:0;padding:0;background:var(--paper);color:var(--ink);border-radius:0 24px 24px 0}
+dialog::backdrop{background:rgba(1,2,5,.6);backdrop-filter:blur(8px)}
+.drawer{padding:20px 24px 28px}
+.drawer header{display:flex;justify-content:space-between;align-items:center;font-size:24px;margin-bottom:8px}
+.drawer header button{border:0;background:var(--soft);width:36px;height:36px;border-radius:50%;font-size:18px}
+label{display:block;margin-top:14px;font-size:14px;color:var(--ink2)}
+select{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border:1px solid #c9cad0;border-radius:12px;background:var(--paper)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
+.btn{height:52px;border:0;border-radius:12px;background:var(--frost)}
+.btn.primary{background:var(--ink);color:var(--light)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--light);padding:10px 14px;border-radius:12px;font-size:14px;white-space:pre-line;display:none;z-index:9}
+@media(max-width:900px){.hero-grid.with-photo{grid-template-columns:1fr}.duo{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.tag{display:none}.wrap{padding:0 16px}.tiles{grid-template-columns:1fr}.card{padding:24px 18px}.row{--lab:84px!important;grid-template-columns:var(--lab) 1fr 124px;font-size:14px}.kpi{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <button type="button" class="ghost" id="open">☰&nbsp; Filtros</button>
+  <span class="brand">Painel de vendas</span>
+  <span class="tag">Projeto de estudo · não oficial</span>
+</div></div>
+<dialog id="drawer" aria-label="Filtros">
+  <div class="drawer">
+    <header><span>Filtros</span><button type="button" data-close aria-label="Fechar">×</button></header>
+    <form id="filters"></form>
+    <div class="actions"><button type="button" class="btn" id="reset">Limpar</button><button type="button" class="btn primary" data-close id="apply">Ver resultado</button></div>
+  </div>
+</dialog>
+<main>
+  <div class="hero"><div class="wrap">
+    <div class="hero-grid" id="heroGrid">
+      <div>
+        <h1 id="title"></h1>
+        <p class="context" id="context" aria-live="polite"></p>
+        <div class="chips" id="chips"></div>
+      </div>
+      <figure id="spot" hidden></figure>
+    </div>
+    <section class="kpis" id="kpis" aria-label="Indicadores"></section>
+  </div></div>
+  <div class="wrap">
+    <section class="block answers" id="models" hidden>
+      <h2>Modelos no recorte</h2>
+      <p class="sub">Ordenados por receita. Toque em um modelo para ver em destaque. Fotos ilustrativas.</p>
+      <div class="gallery" id="gallery"></div>
+    </section>
+    <section class="block answers">
+      <p class="q">Quais linhas sustentam a receita?</p><h2 id="t1"></h2>
+      <p class="sub">Receita por linha, em dólar. Toque em uma linha para filtrar.</p>
+      <div class="tiles" id="c1"></div>
+    </section>
+    <div class="duo answers">
+      <article class="card"><p class="q">Onde concentrar o esforço comercial?</p><h2 id="t2"></h2><p class="sub" id="s2"></p><div id="c2"></div></article>
+      <article class="card"><p class="q">Quanto da receita ainda não está garantida?</p><h2 id="t3"></h2><p class="sub">Valor por etapa de entrega. Canceladas aparecem aqui, mas não entram na receita.</p><div id="c3"></div></article>
+    </div>
+    <details><summary>Ver as vendas do recorte em tabela</summary><div class="scroll"><table id="table"></table></div></details>
+  </div>
+</main>
+<footer><div class="wrap">
+  Projeto de estudo com dados fictícios, sem vínculo com a Porsche. Receita = soma do preço das vendas não canceladas.
+  <span id="dq"></span>
+  <details class="credits"><summary>Créditos das fotos (Wikimedia Commons, imagens ilustrativas)</summary><ul id="credits"></ul></details>
+</div></footer>
+<div id="tip" role="tooltip"></div>
+<script>
+const DATA = /*__DADOS__*/[];
+const PHOTOS = /*__FOTOS__*/{};
+const commons = (path,file) => `https://commons.wikimedia.org/wiki/${path}:${encodeURIComponent(file.replace(/ /g,'_'))}`;
+const photo = (modelo,w,alt='') => `<img src="${commons('Special:FilePath',PHOTOS[modelo].arquivo).replace('FilePath:','FilePath/')}?width=${w}" alt="${alt}" loading="lazy">`;
+const credit = modelo => { const f = PHOTOS[modelo]; return `<a href="${commons('File',f.arquivo)}" target="_blank" rel="noopener">${f.autor}, ${f.licenca}</a>`; };
+const COVER = {'911':'911 Carrera S','Taycan':'Taycan 4S','Cayenne':'Cayenne','Macan':'Macan GTS','Panamera':'Panamera 4','718':'718 Boxster GTS'};
+const STAGES = ['Entregue','A caminho','Em análise','Cancelada'];
+const STAGE_OF = {'Delivered':'Entregue','In Transit':'A caminho','Shipped':'A caminho','Awaiting Delivery':'A caminho','Awaiting Pickup':'A caminho','Pending':'Em análise','Pending Approval':'Em análise','Pending Review':'Em análise','Awaiting Review':'Em análise','Cancelled':'Cancelada'};
+const PAY = {'Wire Transfer':'Transferência wire','Bank Transfer':'Transferência bancária','Credit Card':'Cartão de crédito','Debit Card':'Cartão de débito','Cash':'Dinheiro','Financing':'Financiamento','Lease':'Leasing','Crypto Payment':'Criptomoeda','ACH Payment':'ACH'};
+DATA.forEach(d => {
+  d.linha = d.modelo.split(' ')[0];
+  d.etapa = STAGE_OF[d.status] || 'Em análise';
+  d.ano_venda = d.data_venda ? d.data_venda.slice(0,4) : 'Sem data válida';
+});
+
+const FILTERS = [
+  ['linha','Linha'],['modelo','Modelo'],['estado','Estado'],['cidade','Cidade'],
+  ['ano_modelo','Ano do modelo'],['ano_venda','Ano da venda'],['pagamento','Pagamento'],['etapa','Etapa de entrega']
+];
+const state = {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const label = (k,v) => k === 'pagamento' ? (PAY[v] || v) : v;
+const money = v => v >= 1e6 ? 'US$ ' + (v/1e6).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' mi'
+  : 'US$ ' + (v/1e3).toLocaleString('pt-BR',{maximumFractionDigits:1}) + ' mil';
+const full = v => 'US$ ' + v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct = (a,b) => b ? Math.round(a/b*100) + '%' : '0%';
+const sum = rows => rows.reduce((s,d) => s + d.preco_usd, 0);
+const plural = (n,um,varios) => n + ' ' + (n === 1 ? um : varios);
+
+const rowsFor = skip => DATA.filter(d => Object.entries(state).every(([k,v]) => k === skip || String(d[k]) === v));
+
+function group(rows,key){
+  const m = new Map();
+  rows.forEach(d => { if(!m.has(d[key])) m.set(d[key],[]); m.get(d[key]).push(d); });
+  return [...m].map(([name,r]) => ({name, n:r.length, total:sum(r)})).sort((a,b) => b.total - a.total || b.n - a.n);
+}
+
+function buildFilters(){
+  // Cada lista mostra só as opções possíveis com os outros filtros aplicados.
+  $('filters').innerHTML = FILTERS.map(([k,name]) => {
+    const values = [...new Set(rowsFor(k).map(d => String(d[k])))].sort((a,b) => String(label(k,a)).localeCompare(label(k,b),'pt-BR'));
+    return `<label>${name}<select name="${k}"><option value="">Todos</option>${values.map(v =>
+      `<option value="${esc(v)}"${state[k] === v ? ' selected' : ''}>${esc(label(k,v))}</option>`).join('')}</select></label>`;
+  }).join('');
+  $('chips').innerHTML = FILTERS.filter(([k]) => k in state).map(([k,n]) =>
+    `<button type="button" class="chip" data-k="${k}" aria-label="Remover filtro ${n}">${n}: ${esc(label(k,state[k]))} ×</button>`).join('');
+}
+
+function bars(el, items, {filter, highlight = i => i === 0, text, tip, lab}){
+  const max = Math.max(...items.map(i => i.total), 1);
+  $(el).innerHTML = items.length ? items.map((it,i) => {
+    const tag = filter && it.key !== '' ? 'button' : 'div';
+    return `<${tag} class="row${highlight(i,it) ? ' top-line' : ''}"${tag === 'button' ? ` type="button" data-k="${filter}" data-v="${esc(it.name)}"` : ''} data-tip="${esc(tip(it))}"${lab ? ` style="--lab:${lab}px"` : ''}>
+      <span class="name">${esc(it.name)}</span><span class="track"><span class="fill" style="width:${it.total/max*100}%;${it.total && it.key !== '' ? '' : 'display:none'}"></span></span><span class="val">${text(it)}</span></${tag}>`;
+  }).join('') : '<p class="empty">Nenhuma venda neste recorte.</p>';
+}
+
+function render(){
+  buildFilters();
+  const rows = rowsFor(), valid = rows.filter(d => d.etapa !== 'Cancelada');
+  const revenue = sum(valid), delivered = sum(valid.filter(d => d.etapa === 'Entregue'));
+  const cancelled = rows.length - valid.length;
+  $('context').textContent = `${plural(rows.length,'registro','registros')} de ${DATA.length} no recorte. Valores em dólar (USD).`;
+  $('apply').textContent = `Ver ${plural(rows.length,'registro','registros')}`;
+
+  const kpi = (name,value,note) => `<div class="kpi"><span>${name}</span><b>${value}</b><small>${note}</small></div>`;
+  $('kpis').innerHTML =
+    kpi('Vendas', valid.length, `${plural(cancelled,'cancelada fora','canceladas fora')} da conta`) +
+    kpi('Receita', money(revenue), full(revenue)) +
+    kpi('Ticket médio', valid.length ? money(revenue/valid.length) : '—', 'receita ÷ vendas') +
+    kpi('Já entregue', valid.length ? pct(delivered,revenue) : '—', `${money(delivered)} da receita`);
+
+  const lines = group(valid,'linha');
+  $('t1').textContent = !lines.length ? 'Sem receita neste recorte'
+    : lines.length === 1 ? `${lines[0].name}: ${money(lines[0].total)} em ${plural(lines[0].n,'venda','vendas')}`
+    : `${lines[0].name} e ${lines[1].name} somam ${pct(lines[0].total + lines[1].total, revenue)} da receita`;
+  const maxLine = lines.length ? lines[0].total : 1;
+  $('c1').innerHTML = lines.length ? lines.map((it,i) =>
+    `<button type="button" class="tile${i === 0 ? ' top-line' : ''}" data-k="linha" data-v="${esc(it.name)}" data-tip="${esc(`${it.name}\n${full(it.total)}\nTicket médio ${money(it.total/it.n)}`)}">
+      ${photo(COVER[it.name],500)}<span class="name">${esc(it.name)}</span><span class="arrow" aria-hidden="true">${state.linha === it.name ? '×' : '→'}</span>
+      <b>${money(it.total)}</b><small>${pct(it.total,revenue)} da receita · ${plural(it.n,'venda','vendas')}</small>
+      <span class="meter"><i style="width:${it.total/maxLine*100}%"></i></span></button>`).join('') : '<p class="empty">Nenhuma venda neste recorte.</p>';
+
+  // Fotos: destaque quando há um modelo escolhido, galeria quando há qualquer filtro.
+  const chosen = state.modelo;
+  $('title').textContent = chosen ? chosen : state.linha ? `Linha ${state.linha}` : 'Onde está a receita das vendas Porsche.';
+  $('spot').hidden = !chosen;
+  $('heroGrid').classList.toggle('with-photo', !!chosen);
+  $('spot').innerHTML = chosen ? `${photo(chosen,960,'Foto ilustrativa do ' + esc(chosen))}<figcaption>Foto ilustrativa: ${credit(chosen)}</figcaption>` : '';
+
+  $('models').hidden = !Object.keys(state).length || !rows.length;
+  // Com um modelo escolhido, a galeria continua mostrando os outros para trocar.
+  const pool = rowsFor('modelo');
+  const sales = new Map(group(pool.filter(d => d.etapa !== 'Cancelada'),'modelo').map(m => [m.name,m]));
+  const names = [...new Set(pool.map(d => d.modelo))].sort((a,b) => (b === chosen) - (a === chosen) || (sales.get(b)?.total || 0) - (sales.get(a)?.total || 0));
+  $('gallery').innerHTML = $('models').hidden ? '' : names.map(n => { const m = sales.get(n);
+    return `<button type="button" class="model" data-k="modelo" data-v="${esc(n)}" aria-pressed="${chosen === n}">${photo(n,500)}<span><strong>${esc(n)}</strong><small>${m ? `${money(m.total)} · ${plural(m.n,'venda','vendas')}` : 'só vendas canceladas'}</small></span></button>`; }).join('');
+
+  $('gallery').scrollLeft = 0;
+
+  const byCity = 'estado' in state;
+  const places = group(valid, byCity ? 'cidade' : 'estado');
+  const shown = places.slice(0,8), rest = places.slice(8);
+  const top3 = places.slice(0,3);
+  $('t2').textContent = !places.length ? 'Sem receita neste recorte'
+    : places.length <= 3 ? `${places[0].name} lidera com ${money(places[0].total)}`
+    : `${top3.map(p => p.name).join(', ')} concentram ${pct(top3.reduce((s,p) => s + p.total, 0), revenue)} da receita`;
+  $('s2').textContent = byCity ? `Receita por cidade em ${state.estado}.` : 'Receita por estado (8 maiores). Clique para ver as cidades.';
+  if(rest.length) shown.push({name:`Outros (${rest.length})`, key:'', n:rest.reduce((s,p) => s+p.n,0), total:rest.reduce((s,p) => s+p.total,0)});
+  bars('c2', shown, {filter: byCity ? 'cidade' : 'estado', lab: byCity ? 130 : 90,
+    highlight: (i,it) => i < 3 && it.key !== '',
+    text: i => `${money(i.total)} <small>· ${i.n} un.</small>`,
+    tip: i => `${i.name}\n${full(i.total)} (${pct(i.total,revenue)} da receita)\n${plural(i.n,'venda','vendas')}`});
+
+  const stages = STAGES.map(name => { const r = rows.filter(d => d.etapa === name); return {name, n:r.length, total:sum(r)}; });
+  const open = stages[1].total + stages[2].total;
+  $('t3').textContent = !rows.length ? 'Sem vendas neste recorte'
+    : !revenue ? 'Só há vendas canceladas neste recorte'
+    : `${money(open)} (${pct(open,revenue)} da receita) ainda dependem de entrega ou aprovação`;
+  bars('c3', rows.length ? stages : [], {filter:'etapa', lab:100,
+    highlight: (i,it) => it.name === 'A caminho' || it.name === 'Em análise',
+    text: i => `${money(i.total)} <small>· ${i.n} un.</small>`,
+    tip: i => `${i.name}\n${full(i.total)}\n${plural(i.n,'registro','registros')}`});
+
+  const heads = ['ID','Data','Modelo','Ano','Preço (USD)','Pagamento','Cidade','UF','Etapa'];
+  $('table').innerHTML = `<thead><tr>${heads.map((h,i) => `<th${i === 4 ? ' class="n"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>` +
+    rows.map(d => `<tr><td>${d.id}</td><td>${d.data_venda ? d.data_venda.split('-').reverse().join('/') : 'inválida'}</td><td>${esc(d.modelo)}</td><td>${d.ano_modelo}</td><td class="n">${d.preco_usd.toLocaleString('pt-BR',{minimumFractionDigits:2})}</td><td>${esc(label('pagamento',d.pagamento))}</td><td>${esc(d.cidade)}</td><td>${d.estado}</td><td>${d.etapa}</td></tr>`).join('') + '</tbody>';
+
+  // O recorte fica no endereço, então dá para compartilhar um filtro aplicado.
+  const hash = new URLSearchParams(state).toString();
+  history.replaceState(null,'', hash ? '#' + hash : location.pathname + location.search);
+}
+
+function setFilter(k,v){
+  if(v) state[k] = v; else delete state[k];
+  // Remove filtros que deixaram de combinar entre si (ex.: cidade de outro estado).
+  Object.keys(state).forEach(o => { if(o !== k && !rowsFor().length) delete state[o]; });
+  $('tip').style.display = 'none';
+  render();
+}
+
+$('filters').addEventListener('change', e => setFilter(e.target.name, e.target.value));
+$('reset').addEventListener('click', () => { Object.keys(state).forEach(k => delete state[k]); render(); });
+$('open').addEventListener('click', () => $('drawer').showModal());
+$('drawer').addEventListener('click', e => { if(e.target === $('drawer') || e.target.closest('[data-close]')) $('drawer').close(); });
+$('chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if(c) setFilter(c.dataset.k, ''); });
+document.querySelector('main').addEventListener('click', e => {
+  const b = e.target.closest('.answers button[data-v]');
+  if(b) setFilter(b.dataset.k, state[b.dataset.k] === b.dataset.v ? '' : b.dataset.v);
+});
+document.addEventListener('mousemove', e => {
+  const r = e.target.closest && e.target.closest('[data-tip]'), t = $('tip');
+  if(!r){ t.style.display = 'none'; return; }
+  t.textContent = r.dataset.tip; t.style.display = 'block';
+  t.style.left = Math.min(e.clientX + 14, innerWidth - t.offsetWidth - 8) + 'px';
+  t.style.top = Math.min(e.clientY + 14, innerHeight - t.offsetHeight - 8) + 'px';
+});
+
+$('credits').innerHTML = Object.keys(PHOTOS).sort().map(m => `<li>${esc(m)}: ${credit(m)}</li>`).join('');
+const invalid = DATA.filter(d => !d.data_venda).length;
+const now = new Date(), today = [now.getFullYear(), now.getMonth()+1, now.getDate()].map(n => String(n).padStart(2,'0')).join('-');
+const future = DATA.filter(d => d.data_venda > today).length;
+$('dq').textContent = `Qualidade da base: ${invalid} vendas sem data válida` + (future ? ` e ${future} com data posterior a hoje` : '') + '; por isso não há gráfico de evolução no tempo.';
+
+new URLSearchParams(location.hash.slice(1)).forEach((v,k) => {
+  if(FILTERS.some(f => f[0] === k) && DATA.some(d => String(d[k]) === v)) state[k] = v;
+});
+render();
+</script>
+</body>
+</html>
