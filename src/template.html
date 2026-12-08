@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vendas Porsche | Dashboard de estudo</title>
+<meta name="description" content="Dashboard interativa de 100 vendas fictícias: linhas que sustentam a receita, estados prioritários e entregas pendentes. Projeto de estudo, não oficial.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Vendas Porsche | Dashboard de estudo">
+<meta property="og:description" content="Dashboard interativa de 100 vendas fictícias: linhas que sustentam a receita, estados prioritários e entregas pendentes. Projeto de estudo, não oficial.">
+<meta property="og:url" content="https://pedrodalapacha.github.io/dashboard-vendas-porsche/">
+<meta property="og:image" content="https://pedrodalapacha.github.io/dashboard-vendas-porsche/docs/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23010205'/%3E%3Cpath d='M7 25V17h4v8zm7 0V7h4v18zm7 0V12h4v13z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 /*__FONTES__*/
 :root{--ink:#010205;--ink2:#45464b;--muted:#6b6d70;--paper:#fff;--soft:#eeeff2;--frost:rgba(156,156,159,.3);--light:#fbfcff;--bar:#010205;--bar2:#a9abb2}
@@ -124,8 +135,8 @@ select{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border
   </div></div>
   <div class="wrap">
     <section class="block answers" id="models" hidden>
-      <h2>Modelos no recorte</h2>
-      <p class="sub">Ordenados por receita. Toque em um modelo para ver em destaque. Fotos ilustrativas.</p>
+      <h2 id="galleryTitle"></h2>
+      <p class="sub" id="gallerySub"></p>
       <div class="gallery" id="gallery"></div>
     </section>
     <section class="block answers">
@@ -205,7 +216,23 @@ function bars(el, items, {filter, highlight = i => i === 0, text, tip, lab}){
   }).join('') : '<p class="empty">Nenhuma venda neste recorte.</p>';
 }
 
+// Redesenhar troca os elementos; guarda onde o foco estava para devolvê-lo.
+function focusKey(){
+  const e = document.activeElement;
+  if(!e || e === document.body) return null;
+  if(e.tagName === 'SELECT') return {sel:`select[name="${e.name}"]`};
+  const box = e.closest('#c1,#c2,#c3,#gallery,#chips');
+  return box ? {box:box.id, v:e.dataset.v, k:e.dataset.k} : null;
+}
+function restoreFocus(f){
+  if(!f) return;
+  let el = f.sel ? document.querySelector(f.sel)
+    : [...$(f.box).querySelectorAll('button')].find(b => b.dataset.k === f.k && b.dataset.v === f.v) || $(f.box).querySelector('button');
+  (el || $('open')).focus({preventScroll:true});
+}
+
 function render(){
+  const focus = focusKey();
   buildFilters();
   const rows = rowsFor(), valid = rows.filter(d => d.etapa !== 'Cancelada');
   const revenue = sum(valid), delivered = sum(valid.filter(d => d.etapa === 'Entregue'));
@@ -228,7 +255,7 @@ function render(){
   $('c1').innerHTML = lines.length ? lines.map((it,i) =>
     `<button type="button" class="tile${i === 0 ? ' top-line' : ''}" data-k="linha" data-v="${esc(it.name)}" data-tip="${esc(`${it.name}\n${full(it.total)}\nTicket médio ${money(it.total/it.n)}`)}">
       ${photo(COVER[it.name],500)}<span class="name">${esc(it.name)}</span><span class="arrow" aria-hidden="true">${state.linha === it.name ? '×' : '→'}</span>
-      <b>${money(it.total)}</b><small>${pct(it.total,revenue)} da receita · ${plural(it.n,'venda','vendas')}</small>
+      <b>${money(it.total)}</b><small>${pct(it.total,revenue)} da receita · ${plural(it.n,'venda','vendas')}</small><small>Ticket médio ${money(it.total/it.n)}</small>
       <span class="meter"><i style="width:${it.total/maxLine*100}%"></i></span></button>`).join('') : '<p class="empty">Nenhuma venda neste recorte.</p>';
 
   // Fotos: destaque quando há um modelo escolhido, galeria quando há qualquer filtro.
@@ -240,6 +267,8 @@ function render(){
 
   $('models').hidden = !Object.keys(state).length || !rows.length;
   // Com um modelo escolhido, a galeria continua mostrando os outros para trocar.
+  $('galleryTitle').textContent = chosen ? 'Trocar de modelo' : 'Modelos no recorte';
+  $('gallerySub').textContent = (chosen ? 'O modelo escolhido vem primeiro. Toque em outro para trocar.' : 'Ordenados por receita. Toque em um modelo para ver em destaque.') + ' Fotos ilustrativas.';
   const pool = rowsFor('modelo');
   const sales = new Map(group(pool.filter(d => d.etapa !== 'Cancelada'),'modelo').map(m => [m.name,m]));
   const names = [...new Set(pool.map(d => d.modelo))].sort((a,b) => (b === chosen) - (a === chosen) || (sales.get(b)?.total || 0) - (sales.get(a)?.total || 0));
@@ -279,6 +308,7 @@ function render(){
   // O recorte fica no endereço, então dá para compartilhar um filtro aplicado.
   const hash = new URLSearchParams(state).toString();
   history.replaceState(null,'', hash ? '#' + hash : location.pathname + location.search);
+  restoreFocus(focus);
 }
 
 function setFilter(k,v){
@@ -312,10 +342,15 @@ const now = new Date(), today = [now.getFullYear(), now.getMonth()+1, now.getDat
 const future = DATA.filter(d => d.data_venda > today).length;
 $('dq').textContent = `Qualidade da base: ${invalid} vendas sem data válida` + (future ? ` e ${future} com data posterior a hoje` : '') + '; por isso não há gráfico de evolução no tempo.';
 
-new URLSearchParams(location.hash.slice(1)).forEach((v,k) => {
-  if(FILTERS.some(f => f[0] === k) && DATA.some(d => String(d[k]) === v)) state[k] = v;
-});
-render();
+function readHash(){
+  Object.keys(state).forEach(k => delete state[k]);
+  new URLSearchParams(location.hash.slice(1)).forEach((v,k) => {
+    if(FILTERS.some(f => f[0] === k) && DATA.some(d => String(d[k]) === v)) state[k] = v;
+  });
+  render();
+}
+addEventListener('hashchange', readHash);
+readHash();
 </script>
 </body>
 </html>

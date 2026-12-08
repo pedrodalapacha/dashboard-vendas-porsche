@@ -1,10 +1,10 @@
 # Dashboard de vendas Porsche
 
-Dashboard interativa em um único arquivo HTML, feita a partir de 100 vendas fictícias da Porsche (Exercíccio final do curso Santander- Excel com IA e Claude).
+Dashboard interativa em um único arquivo HTML, feita a partir de 100 vendas fictícias da Porsche (Exercício final do curso Santander - Excel com IA e Claude).
 
 **Dashboard publicada:** https://pedrodalapacha.github.io/dashboard-vendas-porsche/
 
-> Projeto de estudo curso Santander- Excel com IA e Claude, sem vínculo com a Porsche. Não usa logotipo, brasão, fotos oficiais nem a fonte da marca.
+> Projeto de estudo do curso Santander - Excel com IA e Claude, sem vínculo com a Porsche. Não usa logotipo, brasão, fotos oficiais nem a fonte da marca.
 
 ![Linhas de modelo com foto e receita](docs/linhas.jpg)
 
@@ -67,13 +67,14 @@ Na dashboard, os 40 modelos foram agrupados em 6 linhas e os 10 status em 4 etap
 
 ## Ferramenta e prompt
 
-O desafio sugere o ChatGPT com Canvas. Esta versão foi feita com o **Claude** (Anthropic), trabalhando como agente: ele leu a planilha, escreveu o código e testou os filtros em um navegador.
+O enunciado do exercício cita o ChatGPT com Canvas. Esta versão foi feita com o **Claude** (Anthropic), trabalhando como agente: ele leu a planilha, escreveu o código e testou os filtros em um navegador.
 
 1. **Pedido inicial:** o enunciado do desafio e a planilha anexados, com a descrição: criar uma dashboard interativa em HTML, com filtros e perguntas de negócio, publicada no GitHub Pages.
 2. **Primeira versão (decisões do Claude):** as três perguntas acima, cabeçalho preto com detalhe vermelho e filtros fixos no topo.
 3. **Ajuste pedido:** "https://www.porsche.com/brazil/pt/ use o site da Porsche como referencia estética, de UI/UX."
 4. **Versão final:** visual quase monocromático, abertura escura com títulos grandes em peso leve, cartões arredondados, linhas de modelo em blocos clicáveis e filtros em um painel lateral. A fonte é a Barlow (licença OFL), no lugar da fonte proprietária da marca.
 5. **Ajuste pedido:** "é possivel trazer uma foto de cada modelo junto ao dshboard, quando se filtra ? para tornar mais visual e atrativo ?" Entraram as fotos descritas acima.
+6. **Revisão:** "Revise o projeto e veja se tem coisas pra aprimorar". Foram corrigidos o foco no uso por teclado, o título da galeria e a atualização por link; o ticket médio passou a aparecer em cada linha; e a página ganhou ícone e prévia de compartilhamento.
 
 ## Estrutura
 
